@@ -1,0 +1,228 @@
+using GimnasioConsola.Services;
+using Spectre.Console;
+
+namespace GimnasioConsola.Screens
+{
+    public class MenuScreen
+    {
+        private readonly MiembroService _service;
+
+        public MenuScreen(MiembroService service)
+        {
+            _service = service;
+        }
+
+        public void Mostrar()
+        {
+            bool salir = false;
+
+            while (!salir)
+            {
+                AnsiConsole.Clear();
+
+                var opcion = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>()
+                        .Title("[green]Sistema de Gimnasio[/]")
+                        .AddChoices(
+                            "Registrar miembro",
+                            "Listar miembros",
+                            "Salir"
+                        )
+                );
+
+                switch (opcion)
+                {
+                    case "Registrar miembro":
+                        AnsiConsole.MarkupLine("[yellow]Función registrar pendiente[/]");
+                        Console.ReadKey();
+                        break;
+
+                    case "Listar miembros":
+                        AnsiConsole.MarkupLine("[yellow]Función listar pendiente[/]");
+                        Console.ReadKey();
+                        break;
+
+                    case "Salir":
+                        salir = true;
+                        break;
+                }
+            }
+        }
+    }
+}
+
+
+
+using Microsoft.Data.Sqlite;
+
+namespace GimnasioConsola.Database
+{
+    public class DatabaseConfig
+    {
+        private readonly string _connectionString;
+
+        public DatabaseConfig()
+        {
+            _connectionString = "Data Source=gimnasio.db";
+            InicializarBaseDatos();
+        }
+
+        public SqliteConnection GetConnection()
+        {
+            return new SqliteConnection(_connectionString);
+        }
+
+        private void InicializarBaseDatos()
+        {
+            using var connection = GetConnection();
+            connection.Open();
+
+            string sql = @"
+                CREATE TABLE IF NOT EXISTS Miembro (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    nombre_completo TEXT NOT NULL,
+                    cedula TEXT NOT NULL UNIQUE,
+                    telefono TEXT NOT NULL
+                );
+            ";
+
+            using var command = new SqliteCommand(sql, connection);
+            command.ExecuteNonQuery();
+        }
+    }
+}
+
+
+namespace GimnasioConsola.Models
+{
+    public class Miembro
+    {
+        public int Id { get; set; }
+        public string NombreCompleto { get; set; }
+        public string Cedula { get; set; }
+        public string Telefono { get; set; }
+    }
+}
+
+
+
+using GimnasioConsola.Database;
+using GimnasioConsola.Models;
+using Microsoft.Data.Sqlite;
+
+namespace GimnasioConsola.Repository
+{
+    public class MiembroRepository
+    {
+        private readonly DatabaseConfig _database;
+
+        public MiembroRepository(DatabaseConfig database)
+        {
+            _database = database;
+        }
+
+        public void Crear(Miembro miembro)
+        {
+            using var connection = _database.GetConnection();
+            connection.Open();
+
+            var cmd = connection.CreateCommand();
+            cmd.CommandText = @"
+                INSERT INTO Miembro (nombre_completo, cedula, telefono)
+                VALUES (@nombre, @cedula, @telefono);
+            ";
+
+            cmd.Parameters.AddWithValue("@nombre", miembro.NombreCompleto);
+            cmd.Parameters.AddWithValue("@cedula", miembro.Cedula);
+            cmd.Parameters.AddWithValue("@telefono", miembro.Telefono);
+            cmd.ExecuteNonQuery();
+        }
+    }
+}
+
+
+
+using GimnasioConsola.Services;
+using Spectre.Console;
+
+namespace GimnasioConsola.Screens
+{
+    public class MenuScreen
+    {
+        private readonly MiembroService _service;
+
+        public MenuScreen(MiembroService service)
+        {
+            _service = service;
+        }
+
+        public void Mostrar()
+        {
+            bool salir = false;
+
+            while (!salir)
+            {
+                AnsiConsole.Clear();
+
+                var opcion = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>()
+                        .Title("[green]Sistema de Gimnasio[/]")
+                        .AddChoices(
+                            "Registrar miembro",
+                            "Listar miembros",
+                            "Salir"
+                        )
+                );
+
+                switch (opcion)
+                {
+                    case "Registrar miembro":
+                        AnsiConsole.MarkupLine("[yellow]Función registrar pendiente[/]");
+                        Console.ReadKey();
+                        break;
+
+                    case "Listar miembros":
+                        AnsiConsole.MarkupLine("[yellow]Función listar pendiente[/]");
+                        Console.ReadKey();
+                        break;
+
+                    case "Salir":
+                        salir = true;
+                        break;
+                }
+            }
+        }
+    }
+}
+
+
+using GimnasioConsola.Models;
+using GimnasioConsola.Repository;
+
+namespace GimnasioConsola.Services
+{
+    public class MiembroService
+    {
+        private readonly MiembroRepository _repository;
+
+        public MiembroService(MiembroRepository repository)
+        {
+            _repository = repository;
+        }
+
+        public void Registrar(Miembro miembro)
+        {
+            _repository.Crear(miembro);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
